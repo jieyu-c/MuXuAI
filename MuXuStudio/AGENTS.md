@@ -140,3 +140,11 @@ Regenerate via `make api`, `make config`, or `make all`; never hand-edit
   `docs:`, `test:`. Regenerated files belong in the same commit as
   their source.
 - Never commit real credentials in `configs/config.yaml`.
+
+## 代码注释规范
+
+- 使用中文编写代码注释。
+- 为函数和方法添加必要的注释，说明其作用；涉及重要约定时，补充参数、返回值、错误或使用限制。
+- 为关键逻辑、复杂流程及不易理解的实现添加必要的注释，重点解释设计原因、边界条件或约束。
+- 对容易理解的逻辑，不添加重复描述代码行为的多余注释，保持注释简洁、准确。
+- 修改代码时同步维护相关注释，避免注释与实际行为不一致；生成文件仍遵循本文件的生成规则，不手动修改。

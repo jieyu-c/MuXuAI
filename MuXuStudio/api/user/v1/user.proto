@@ -12,8 +12,7 @@ import "google/protobuf/empty.proto";
 import "google/protobuf/timestamp.proto";
 
 service UserService {
-  // Register creates a phone-based account. Duplicate registrations return the
-  // generic REGISTER_FAILED error without exposing database conflict details.
+  // Register 创建手机号账户；重复注册返回通用 REGISTER_FAILED 错误，避免泄露数据库冲突详情。
   rpc Register(RegisterRequest) returns (google.protobuf.Empty) {
     option (google.api.http) = {
       post: "/api/v1/users/register"
@@ -46,9 +45,9 @@ message LoginResponse {
 }
 
 message RegisterRequest {
-  // Mainland China mobile number; accepts +86 format or a local mobile number.
+  // 中国大陆手机号，支持带 +86 前缀或不带前缀的本地号码。
   string phone = 1 [(google.api.field_behavior) = REQUIRED];
-  // Plaintext password, sent over HTTPS and hashed before storage. Never logged.
+  // 明文密码通过 HTTPS 传输，存储前进行哈希处理，不得写入日志。
   string password = 2 [(google.api.field_behavior) = REQUIRED, (google.api.field_behavior) = INPUT_ONLY];
 }
 

@@ -18,22 +18,24 @@ import (
 	_ "go.uber.org/automaxprocs"
 )
 
-// go build -ldflags "-X main.Version=x.y.z"
+// 构建时注入版本的示例：go build -ldflags "-X main.Version=x.y.z"
 var (
-	// Name is the name of the compiled software.
+	// Name 为编译后的服务名称。
 	Name string
-	// Version is the version of the compiled software.
+	// Version 为构建时注入的服务版本。
 	Version string
-	// flagconf is the config flag.
+	// flagconf 为配置文件目录参数。
 	flagconf string
 
 	id, _ = os.Hostname()
 )
 
+// init 注册配置目录命令行参数。
 func init() {
 	flag.StringVar(&flagconf, "conf", "../../configs", "config path, eg: -conf config.yaml")
 }
 
+// newApp 组装服务元信息与 HTTP 服务，创建 Kratos 应用。
 func newApp(logger *slog.Logger, hs *http.Server) *kratos.App {
 	return kratos.New(
 		kratos.ID(id),
@@ -47,6 +49,7 @@ func newApp(logger *slog.Logger, hs *http.Server) *kratos.App {
 	)
 }
 
+// main 加载配置、组装依赖并启动服务，退出时释放资源。
 func main() {
 	flag.Parse()
 	logger := log.NewLogger(
@@ -84,7 +87,7 @@ func main() {
 	}
 	defer cleanup()
 
-	// start and wait for stop signal
+	// 启动服务并等待退出信号。
 	if err := app.Run(); err != nil {
 		panic(err)
 	}

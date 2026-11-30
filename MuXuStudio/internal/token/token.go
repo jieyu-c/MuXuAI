@@ -1,4 +1,4 @@
-// Package token issues and verifies AES-256-GCM encrypted access tokens.
+// Package token 签发并验证使用 AES-256-GCM 加密的访问令牌。
 package token
 
 import (
@@ -20,20 +20,20 @@ const maxTokenLength = 256
 
 var decimalPattern = regexp.MustCompile(`^[0-9]+$`)
 
-// ErrInvalidToken deliberately does not disclose why verification failed.
+// ErrInvalidToken 统一表示无效或过期令牌，不暴露具体校验失败原因。
 var ErrInvalidToken = errors.New("invalid or expired token")
 
-// Manager is safe for concurrent use. Construct it with New.
-// The wire format is RawURLEncoding(nonce || GCM ciphertext and tag).
-// Plaintext is userID|expiration, where expiration is Unix seconds.
+// Manager 通过 New 构造，可安全并发使用。
+// 令牌格式为 RawURLEncoding(nonce || GCM 密文及认证标签)。
+// 明文格式为用户 ID|过期时间，时间使用 Unix 秒。
 type Manager struct {
 	aead cipher.AEAD
 	ttl  time.Duration
 	now  func() time.Time
 }
 
-// New requires a 32-byte random secret and a TTL of at least one second.
-// Load the key from secure configuration; never embed it in source code.
+// New 使用 32 字节随机密钥和至少一秒的有效期创建令牌管理器。
+// 密钥应从安全配置加载，不应写入源代码。
 func New(key []byte, ttl time.Duration) (*Manager, error) {
 	if len(key) != 32 {
 		return nil, errors.New("token key must contain exactly 32 bytes")
@@ -52,8 +52,8 @@ func New(key []byte, ttl time.Duration) (*Manager, error) {
 	return &Manager{aead: aead, ttl: ttl, now: time.Now}, nil
 }
 
-// Issue creates a token for a positive user ID. The returned expiration matches
-// the token's second-precision expiration. Each issue uses a fresh random nonce.
+// Issue 为正整数用户 ID 签发令牌，返回与令牌一致的秒级过期时间。
+// 每次签发使用新的随机 nonce，避免重复使用同一加密随机数。
 func (m *Manager) Issue(ctx context.Context, userID int) (string, time.Time, error) {
 	if err := ctx.Err(); err != nil {
 		return "", time.Time{}, err
@@ -67,15 +67,16 @@ func (m *Manager) Issue(ctx context.Context, userID int) (string, time.Time, err
 	if _, err := rand.Read(nonce); err != nil {
 		return "", time.Time{}, err
 	}
+	// 将 nonce 前置到密文，校验端可直接拆分；GCM 同时生成认证标签。
 	sealed := m.aead.Seal(nonce, nonce, []byte(plaintext), nil)
 	return base64.RawURLEncoding.EncodeToString(sealed), expiresAt, nil
 }
 
-// Implements TokenVerifier
+// 在编译期检查是否实现 TokenVerifier 接口。
 var _ identity.TokenVerifier = (*Manager)(nil)
 
-// Verify implements identity.TokenVerifier structurally. It authenticates the
-// ciphertext before parsing it and rejects IDs outside the platform int range.
+// Verify 实现 identity.TokenVerifier，先认证解密，再解析用户 ID 与有效期。
+// 拒绝超出平台 int 范围的用户 ID。
 func (m *Manager) Verify(ctx context.Context, token string) (string, error) {
 	if err := ctx.Err(); err != nil {
 		return "", err

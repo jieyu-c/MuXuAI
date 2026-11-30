@@ -10,7 +10,7 @@ type Password struct {
 	Value string
 }
 
-// Hash converts a plaintext password into a salted hash for storage.
+// Hash 将明文密码转换为加盐哈希，供持久化保存。
 func (p *Password) Hash() error {
 	hash, err := bcrypt.GenerateFromPassword([]byte(p.Value), bcrypt.DefaultCost)
 	if err != nil {
@@ -20,7 +20,7 @@ func (p *Password) Hash() error {
 	return nil
 }
 
-// Matches reports whether a plaintext password matches the stored hash p.
+// Matches 检查明文密码是否与已保存的哈希匹配。
 func (p *Password) Matches(plaintext string) bool {
 	if len(plaintext) == 0 || len(plaintext) > maxPasswordBytes {
 		return false

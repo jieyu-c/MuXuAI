@@ -69,7 +69,7 @@ func TestHTTPTokenAuthentication(t *testing.T) {
 	raw[len(raw)-1] ^= 1
 	tampered := base64.RawURLEncoding.EncodeToString(raw)
 	srv := NewHTTPServer(c, service.NewPingService(), &service.UserService{}, manager)
-	// Exercise the same middleware chain with a handler that reads the identity.
+	// 使用读取身份的处理函数验证同一条中间件链。
 	srv.Route("/").GET("/test/identity", func(ctx khttp.Context) error {
 		handler := ctx.Middleware(func(ctx context.Context, _ any) (any, error) {
 			id, ok := identity.UserID(ctx)
@@ -115,7 +115,7 @@ func TestHTTPTokenAuthentication(t *testing.T) {
 			}
 		})
 	}
-	// Empty registration reaches required-field validation without a token.
+	// 空注册请求无需令牌即可进入必填字段校验。
 	request := httptest.NewRequest(http.MethodPost, "/api/v1/users/register", strings.NewReader(`{}`))
 	request.Header.Set("Content-Type", "application/json")
 	recorder := httptest.NewRecorder()

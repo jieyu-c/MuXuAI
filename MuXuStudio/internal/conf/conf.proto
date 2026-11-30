@@ -22,7 +22,7 @@ message Server {
     google.protobuf.Duration timeout = 3;
   }
   message Token {
-    // Base64-encoded 32-byte AES key, injected from the environment.
+    // 通过环境变量注入的 Base64 编码 AES 密钥，解码后为 32 字节。
     string key = 1;
     google.protobuf.Duration ttl = 2;
   }

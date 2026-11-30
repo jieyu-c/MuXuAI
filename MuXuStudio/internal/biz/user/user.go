@@ -30,10 +30,12 @@ type Usecase struct {
 	logger       *slog.Logger
 }
 
+// NewUserUsecase 注入用户仓储、令牌管理器和日志组件，创建用户用例。
 func NewUserUsecase(repo Repo, tokenManager *token.Manager, logger *slog.Logger) *Usecase {
 	return &Usecase{repo: repo, tokenManager: tokenManager, logger: logger}
 }
 
+// Register 标准化手机号、检查重复注册并保存密码哈希。
 func (u *Usecase) Register(ctx context.Context, phone, password string) error {
 	phoneVO := Phone{phone}
 	err := phoneVO.Standardize()
@@ -73,6 +75,7 @@ type LoginResult struct {
 	ExpireAt time.Time
 }
 
+// Login 校验手机号和密码，成功后签发用户令牌。
 func (u *Usecase) Login(ctx context.Context, phone, password string) (*LoginResult, error) {
 	phoneVO := Phone{phone}
 	err := phoneVO.Standardize()
@@ -106,6 +109,7 @@ type UserInfo struct {
 	Phone string
 }
 
+// Me 读取上下文中的可信用户 ID，查询用户并返回脱敏手机号。
 func (u *Usecase) Me(ctx context.Context) (*UserInfo, error) {
 	userId, exists := identity.UserID(ctx)
 	if !exists {

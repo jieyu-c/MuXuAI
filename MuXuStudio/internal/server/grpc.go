@@ -6,7 +6,7 @@ import (
 	"jieyuc.cn/muxu/studio/internal/conf"
 )
 
-// NewGRPCServer new a gRPC server.
+// NewGRPCServer 根据配置创建 gRPC 服务。
 func NewGRPCServer(c *conf.Server) *grpc.Server {
 	var opts = []grpc.ServerOption{
 		grpc.Middleware(

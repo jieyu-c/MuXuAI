@@ -5,8 +5,7 @@ import (
 	v1 "jieyuc.cn/muxu/studio/api/user/v1"
 )
 
-// ErrUserAlreadyExists identifies duplicate registration internally. Its public
-// reason and message deliberately do not disclose whether a phone is registered.
+// ErrUserAlreadyExists 在内部标识重复注册，对外原因与文案不透露手机号是否已注册。
 
 var (
 	ErrUserAlreadyExists = errors.BadRequest(

@@ -26,7 +26,7 @@ type HttpResponse struct {
 	ServerTime time.Time `json:"server_time"`
 }
 
-// NewHTTPServer new an HTTP server.
+// NewHTTPServer 配置 HTTP 中间件、响应编码器并注册业务服务。
 func NewHTTPServer(c *conf.Server, ping service.PingService, user *service.UserService, tokens *token.Manager) *http.Server {
 	var opts = []http.ServerOption{
 		http.Middleware(
@@ -61,14 +61,17 @@ func NewHTTPServer(c *conf.Server, ping service.PingService, user *service.UserS
 	return srv
 }
 
+// encodeResponseFunc 将正常返回值交给统一响应编码器。
 func encodeResponseFunc(writer http2.ResponseWriter, request *http2.Request, a any) error {
 	return writeResponse(writer, a)
 }
 
+// encodeErrorFunc 将错误交给统一响应编码器。
 func encodeErrorFunc(writer http2.ResponseWriter, request *http2.Request, err error) {
 	_ = writeResponse(writer, err)
 }
 
+// writeResponse 将正常结果或业务错误包装为统一 JSON 响应，并设置对应 HTTP 状态码。
 func writeResponse(writer http2.ResponseWriter, a any) error {
 	status := http2.StatusOK
 	response := HttpResponse{

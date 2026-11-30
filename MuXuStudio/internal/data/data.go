@@ -12,15 +12,15 @@ import (
 	"github.com/google/wire"
 )
 
-// ProviderSet is data providers.
+// ProviderSet 声明数据层的依赖注入构造函数。
 var ProviderSet = wire.NewSet(NewData, NewUserRepo)
 
-// Data holds the long-lived storage clients shared by repos.
+// Data 保存各仓储共用的长生命周期存储客户端。
 type Data struct {
 	db *gorm.DB
 }
 
-// NewData opens the database client and returns it with a cleanup function.
+// NewData 初始化数据库连接，并返回释放连接的清理函数。
 func NewData(c *conf.Data) (*Data, func(), error) {
 	dc := c.GetDatabase()
 	db, err := gorm.Open(postgres.Open(DSN(dc)), &gorm.Config{})
@@ -35,8 +35,7 @@ func NewData(c *conf.Data) (*Data, func(), error) {
 	if err != nil {
 		return nil, nil, err
 	}
-	// Auto migration is a convenience for local development. In production,
-	// apply schema changes as a separate reviewed step instead.
+	// 自动迁移仅用于方便本地开发；生产环境的表结构变更应单独审核并执行。
 	if dc.GetAutoMigrate() {
 		if err := migrate(db); err != nil {
 			defer func() {
@@ -64,6 +63,7 @@ func DSN(database *conf.Data_Database) string {
 		database.GetHost(), database.GetUser(), database.GetPassword(), database.GetDbname(), database.GetPort())
 }
 
+// migrate 同步用户模型的数据库表结构。
 func migrate(db *gorm.DB) error {
 	return db.AutoMigrate(&User{})
 }

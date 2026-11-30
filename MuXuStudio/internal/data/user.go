@@ -9,15 +9,16 @@ import (
 	userpkg "jieyuc.cn/muxu/studio/internal/biz/user"
 )
 
-// User is the database model for a phone-based account.
+// User 是手机号账户的数据库持久化模型。
 type User struct {
 	gorm.Model
-	// Phone stores the canonical E.164 number, including the leading plus sign.
+	// Phone 保存包含前导加号的 E.164 格式手机号。
 	Phone string `gorm:"size:16;not null;uniqueIndex:idx_users_phone"`
-	// PasswordHash stores the encoded password hash.
+	// PasswordHash 保存编码后的密码哈希，不保存明文。
 	PasswordHash string `gorm:"type:text;not null" json:"-"`
 }
 
+// toDomain 将数据库模型转换为领域对象，保留软删除时间。
 func toDomain(user User) *userpkg.User {
 	var deletedAt *time.Time
 	if user.DeletedAt.Valid {
@@ -35,6 +36,7 @@ func toDomain(user User) *userpkg.User {
 	}
 }
 
+// toPO 将领域对象转换为数据库模型。
 func toPO(bizUser *userpkg.User) *User {
 	var deletedAt gorm.DeletedAt
 	if bizUser.DeletedAt != nil {
@@ -54,6 +56,7 @@ type UserRepo struct {
 	data *Data
 }
 
+// NewUserRepo 创建实现业务仓储接口的用户仓储。
 func NewUserRepo(data *Data) userpkg.Repo {
 	return &UserRepo{
 		data: data,
@@ -62,6 +65,7 @@ func NewUserRepo(data *Data) userpkg.Repo {
 
 var _ userpkg.Repo = (*UserRepo)(nil)
 
+// FindByPhone 按标准化手机号查询用户；不存在时返回 nil，而非存储层错误。
 func (u *UserRepo) FindByPhone(ctx context.Context, phone userpkg.Phone) (*userpkg.User, error) {
 	user, err := gorm.G[User](u.data.db).Where("phone = ?", phone.Value).First(ctx)
 	if errors.Is(err, gorm.ErrRecordNotFound) {
@@ -72,11 +76,13 @@ func (u *UserRepo) FindByPhone(ctx context.Context, phone userpkg.Phone) (*userp
 	return toDomain(user), nil
 }
 
+// Create 将用户领域对象转换后写入数据库。
 func (u *UserRepo) Create(ctx context.Context, user *userpkg.User) error {
 	err := gorm.G[User](u.data.db).Create(ctx, toPO(user))
 	return err
 }
 
+// FindById 按用户 ID 查询领域对象；不存在时返回 nil。
 func (u *UserRepo) FindById(ctx context.Context, id uint) (*userpkg.User, error) {
 	userPo, err := gorm.G[User](u.data.db).Where("id = ?", id).First(ctx)
 	if errors.Is(err, gorm.ErrRecordNotFound) {

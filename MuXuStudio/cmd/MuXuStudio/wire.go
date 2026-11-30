@@ -1,7 +1,7 @@
 //go:build wireinject
 // +build wireinject
 
-// The build tag makes sure the stub is not built in the final build.
+// 构建标签确保此注入声明仅用于 Wire 生成，不参与正常构建。
 
 package main
 
@@ -17,7 +17,7 @@ import (
 	"jieyuc.cn/muxu/studio/internal/service"
 )
 
-// wireApp init kratos application.
+// wireApp 声明 Kratos 应用的依赖注入关系。
 func wireApp(*conf.Server, *conf.Data, *slog.Logger) (*kratos.App, func(), error) {
 	panic(wire.Build(server.ProviderSet, data.ProviderSet, biz.ProviderSet, service.ProviderSet, newApp))
 }

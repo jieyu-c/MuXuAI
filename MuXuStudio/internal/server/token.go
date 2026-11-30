@@ -8,8 +8,8 @@ import (
 	"jieyuc.cn/muxu/studio/internal/token"
 )
 
-// NewTokenManager constructs the shared issuer/verifier from server configuration.
-// Configuration errors stop startup; there is no fallback signing key.
+// NewTokenManager 从服务配置创建共用的令牌签发与校验器。
+// 配置无效时终止启动，不使用备用密钥。
 func NewTokenManager(c *conf.Server) (*token.Manager, error) {
 	settings := c.GetToken()
 	if settings == nil || settings.GetTtl() == nil {

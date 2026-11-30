@@ -8,15 +8,15 @@ import (
 	"jieyuc.cn/muxu/studio/internal/identity"
 )
 
-// Route identifies a public endpoint by exact HTTP method and path.
-// Query parameters are ignored; methods use uppercase, e.g. POST.
+// Route 通过 HTTP 方法和路径精确标识公开接口。
+// 忽略查询参数，方法使用 POST 等大写形式。
 type Route struct {
 	Method string
 	Path   string
 }
 
-// Authorization exempts explicitly public HTTP routes and delegates all other
-// requests to identity.Authenticate. Non-HTTP requests never match public routes.
+// Authorization 放行显式配置的公开 HTTP 路由，其余请求交由身份认证处理。
+// 非 HTTP 请求不会匹配公开路由。
 func Authorization(verifier identity.TokenVerifier, publicRoutes ...Route) middleware.Middleware {
 	public := make(map[Route]struct{}, len(publicRoutes))
 	for _, route := range publicRoutes {

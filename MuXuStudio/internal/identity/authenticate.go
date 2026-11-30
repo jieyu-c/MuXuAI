@@ -10,14 +10,14 @@ import (
 	"github.com/go-kratos/kratos/v3/transport"
 )
 
-// TokenVerifier must validate token authenticity and expiration before returning
-// a positive decimal user ID. Invalid tokens must return an error.
+// TokenVerifier 必须验证令牌真实性和有效期，再返回十进制正整数用户 ID。
+// 无效令牌必须返回错误。
 type TokenVerifier interface {
 	Verify(ctx context.Context, token string) (userID string, err error)
 }
 
-// Authenticate validates a Bearer token and privately injects its verified user ID.
-// A missing transport, nil verifier, malformed header or invalid identity is rejected.
+// Authenticate 验证 Bearer 令牌，并将可信用户 ID 写入请求上下文。
+// 缺少传输信息、校验器或有效认证头，以及无效身份均拒绝访问。
 func Authenticate(verifier TokenVerifier) middleware.Middleware {
 	return func(next middleware.Handler) middleware.Handler {
 		return func(ctx context.Context, req any) (any, error) {
