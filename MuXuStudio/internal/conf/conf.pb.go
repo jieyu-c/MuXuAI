@@ -308,7 +308,7 @@ func (x *Server_GRPC) GetTimeout() *durationpb.Duration {
 
 type Server_Token struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
-	// Base64-encoded 32-byte AES key, injected from the environment.
+	// 通过环境变量注入的 Base64 编码 AES 密钥，解码后为 32 字节。
 	Key           string               `protobuf:"bytes,1,opt,name=key,proto3" json:"key,omitempty"`
 	Ttl           *durationpb.Duration `protobuf:"bytes,2,opt,name=ttl,proto3" json:"ttl,omitempty"`
 	unknownFields protoimpl.UnknownFields

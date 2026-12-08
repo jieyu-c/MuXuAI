@@ -48,4 +48,6 @@ func (e *Error) Error() string {
 }
 
 // Is 提供固定错误分类，Unwrap 保留原始 SDK 错误链。
-func (e *Error) Is(target error) bool { return target == ErrAPI }
+func (e *Error) Is(target error) bool {
+	return target == ErrAPI
+}

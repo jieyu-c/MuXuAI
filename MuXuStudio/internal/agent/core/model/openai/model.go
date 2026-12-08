@@ -116,7 +116,12 @@ func (m *Model) payload(req *model.Request, stream bool) ([]byte, error) {
 		if len(v.ToolCalls) > 0 && !m.cfg.Capabilities.Tools {
 			return nil, ErrToolsDisabled
 		}
-		w := message{Role: v.Role, Content: v.Content, ToolCallID: v.ToolCallID, Refusal: v.Refusal}
+		w := message{
+			Role:       v.Role,
+			Content:    v.Content,
+			ToolCallID: v.ToolCallID,
+			Refusal:    v.Refusal,
+		}
 		for _, t := range v.ToolCalls {
 			w.ToolCalls = append(w.ToolCalls, toolCall{ID: t.ID, Type: "function", Function: functionCall{Name: t.Name, Arguments: t.Arguments}})
 		}

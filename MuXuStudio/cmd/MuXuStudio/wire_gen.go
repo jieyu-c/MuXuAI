@@ -22,7 +22,7 @@ import (
 
 // Injectors from wire.go:
 
-// wireApp init kratos application.
+// wireApp 声明 Kratos 应用的依赖注入关系。
 func wireApp(confServer *conf.Server, confData *conf.Data, logger *slog.Logger) (*kratos.App, func(), error) {
 	pingService := service.NewPingService()
 	dataData, cleanup, err := data.NewData(confData)

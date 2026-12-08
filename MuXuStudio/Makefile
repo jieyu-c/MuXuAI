@@ -32,6 +32,7 @@ generate:
 .PHONY: all
 # generate all
 all:
+	gofmt -w .
 	make api
 	make config
 	make generate

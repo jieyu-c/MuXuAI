@@ -52,9 +52,7 @@ paths:
         post:
             tags:
                 - UserService
-            description: |-
-                Register creates a phone-based account. Duplicate registrations return the
-                 generic REGISTER_FAILED error without exposing database conflict details.
+            description: Register 创建手机号账户；重复注册返回通用 REGISTER_FAILED 错误，避免泄露数据库冲突详情。
             operationId: UserService_Register
             requestBody:
                 content:
@@ -105,11 +103,11 @@ components:
             properties:
                 phone:
                     type: string
-                    description: Mainland China mobile number; accepts +86 format or a local mobile number.
+                    description: 中国大陆手机号，支持带 +86 前缀或不带前缀的本地号码。
                 password:
                     writeOnly: true
                     type: string
-                    description: Plaintext password, sent over HTTPS and hashed before storage. Never logged.
+                    description: 明文密码通过 HTTPS 传输，存储前进行哈希处理，不得写入日志。
 tags:
     - name: Ping
     - name: UserService

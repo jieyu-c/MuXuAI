@@ -25,8 +25,7 @@ const OperationUserServiceRegister = "/api.user.v1.UserService/Register"
 type UserServiceHTTPServer interface {
 	Login(context.Context, *LoginRequest) (*LoginResponse, error)
 	Me(context.Context, *emptypb.Empty) (*MeResponse, error)
-	// Register Register creates a phone-based account. Duplicate registrations return the
-	// generic REGISTER_FAILED error without exposing database conflict details.
+	// Register Register 创建手机号账户；重复注册返回通用 REGISTER_FAILED 错误，避免泄露数据库冲突详情。
 	Register(context.Context, *RegisterRequest) (*emptypb.Empty, error)
 }
 
@@ -97,8 +96,7 @@ func _UserService_Me0_HTTP_Handler(srv UserServiceHTTPServer) func(ctx http.Cont
 type UserServiceHTTPClient interface {
 	Login(ctx context.Context, req *LoginRequest, opts ...http.CallOption) (rsp *LoginResponse, err error)
 	Me(ctx context.Context, req *emptypb.Empty, opts ...http.CallOption) (rsp *MeResponse, err error)
-	// Register Register creates a phone-based account. Duplicate registrations return the
-	// generic REGISTER_FAILED error without exposing database conflict details.
+	// Register Register 创建手机号账户；重复注册返回通用 REGISTER_FAILED 错误，避免泄露数据库冲突详情。
 	Register(ctx context.Context, req *RegisterRequest, opts ...http.CallOption) (rsp *emptypb.Empty, err error)
 }
 
@@ -143,8 +141,7 @@ func (c *UserServiceHTTPClientImpl) Me(ctx context.Context, in *emptypb.Empty, o
 	return &out, nil
 }
 
-// Register Register creates a phone-based account. Duplicate registrations return the
-// generic REGISTER_FAILED error without exposing database conflict details.
+// Register Register 创建手机号账户；重复注册返回通用 REGISTER_FAILED 错误，避免泄露数据库冲突详情。
 func (c *UserServiceHTTPClientImpl) Register(ctx context.Context, in *RegisterRequest, opts ...http.CallOption) (*emptypb.Empty, error) {
 	var out emptypb.Empty
 	pattern := "/api/v1/users/register"

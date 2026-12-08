@@ -130,9 +130,9 @@ func (x *LoginResponse) GetExpiredTime() *timestamppb.Timestamp {
 
 type RegisterRequest struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
-	// Mainland China mobile number; accepts +86 format or a local mobile number.
+	// 中国大陆手机号，支持带 +86 前缀或不带前缀的本地号码。
 	Phone string `protobuf:"bytes,1,opt,name=phone,proto3" json:"phone,omitempty"`
-	// Plaintext password, sent over HTTPS and hashed before storage. Never logged.
+	// 明文密码通过 HTTPS 传输，存储前进行哈希处理，不得写入日志。
 	Password      string `protobuf:"bytes,2,opt,name=password,proto3" json:"password,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
@@ -231,15 +231,15 @@ var File_user_v1_user_proto protoreflect.FileDescriptor
 const file_user_v1_user_proto_rawDesc = "" +
 	"\n" +
 	"\x12user/v1/user.proto\x12\vapi.user.v1\x1a\x1cgoogle/api/annotations.proto\x1a\x1fgoogle/api/field_behavior.proto\x1a\x1bgoogle/protobuf/empty.proto\x1a\x1fgoogle/protobuf/timestamp.proto\"M\n" +
-	"\fLoginRequest\x12\x19\n" +
-	"\x05phone\x18\x01 \x01(\tB\x03\xe0A\x02R\x05phone\x12\"\n" +
-	"\bpassword\x18\x02 \x01(\tB\x06\xe0A\x02\xe0A\x04R\bpassword\"d\n" +
+	"\fLoginRequest\x12\x1a\n" +
+	"\x05phone\x18\x01 \x01(\tB\x04\xe2A\x01\x02R\x05phone\x12!\n" +
+	"\bpassword\x18\x02 \x01(\tB\x05\xe2A\x02\x02\x04R\bpassword\"d\n" +
 	"\rLoginResponse\x12\x14\n" +
 	"\x05token\x18\x01 \x01(\tR\x05token\x12=\n" +
 	"\fexpired_time\x18\x02 \x01(\v2\x1a.google.protobuf.TimestampR\vexpiredTime\"P\n" +
-	"\x0fRegisterRequest\x12\x19\n" +
-	"\x05phone\x18\x01 \x01(\tB\x03\xe0A\x02R\x05phone\x12\"\n" +
-	"\bpassword\x18\x02 \x01(\tB\x06\xe0A\x02\xe0A\x04R\bpassword\"\"\n" +
+	"\x0fRegisterRequest\x12\x1a\n" +
+	"\x05phone\x18\x01 \x01(\tB\x04\xe2A\x01\x02R\x05phone\x12!\n" +
+	"\bpassword\x18\x02 \x01(\tB\x05\xe2A\x02\x02\x04R\bpassword\"\"\n" +
 	"\n" +
 	"MeResponse\x12\x14\n" +
 	"\x05phone\x18\x01 \x01(\tR\x05phone2\xa3\x02\n" +

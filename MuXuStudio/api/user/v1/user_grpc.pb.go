@@ -29,8 +29,7 @@ const (
 //
 // For semantics around ctx use and closing/ending streaming RPCs, please refer to https://pkg.go.dev/google.golang.org/grpc/?tab=doc#ClientConn.NewStream.
 type UserServiceClient interface {
-	// Register creates a phone-based account. Duplicate registrations return the
-	// generic REGISTER_FAILED error without exposing database conflict details.
+	// Register 创建手机号账户；重复注册返回通用 REGISTER_FAILED 错误，避免泄露数据库冲突详情。
 	Register(ctx context.Context, in *RegisterRequest, opts ...grpc.CallOption) (*emptypb.Empty, error)
 	Login(ctx context.Context, in *LoginRequest, opts ...grpc.CallOption) (*LoginResponse, error)
 	Me(ctx context.Context, in *emptypb.Empty, opts ...grpc.CallOption) (*MeResponse, error)
@@ -78,8 +77,7 @@ func (c *userServiceClient) Me(ctx context.Context, in *emptypb.Empty, opts ...g
 // All implementations must embed UnimplementedUserServiceServer
 // for forward compatibility.
 type UserServiceServer interface {
-	// Register creates a phone-based account. Duplicate registrations return the
-	// generic REGISTER_FAILED error without exposing database conflict details.
+	// Register 创建手机号账户；重复注册返回通用 REGISTER_FAILED 错误，避免泄露数据库冲突详情。
 	Register(context.Context, *RegisterRequest) (*emptypb.Empty, error)
 	Login(context.Context, *LoginRequest) (*LoginResponse, error)
 	Me(context.Context, *emptypb.Empty) (*MeResponse, error)

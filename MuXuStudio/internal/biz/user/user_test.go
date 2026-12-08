@@ -3,10 +3,11 @@ package user
 import (
 	"context"
 	"errors"
-	"jieyuc.cn/muxu/studio/internal/token"
 	"log/slog"
 	"testing"
 	"time"
+
+	"jieyuc.cn/muxu/studio/internal/token"
 
 	kerrors "github.com/go-kratos/kratos/v3/errors"
 )

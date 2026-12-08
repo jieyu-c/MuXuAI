@@ -1,124 +1,139 @@
-# Kratos Project Template
+# Kratos 项目模板
 
-A project template for creating new Kratos services with HTTP and gRPC
-transports, protobuf-first APIs, Wire dependency injection, OpenAPI generation,
-and a small CRUD example.
+本项目是用于创建 Kratos 服务的模板，提供 HTTP 和 gRPC 传输、以 Protobuf 为先的 API、Wire 依赖注入、OpenAPI 文档生成，以及一个简单的 CRUD 示例。
 
-Use this repository as a starting point for a new service. The included sample
-resource is only reference code for API shape, layering, code generation, and
-testing. Replace it with your own domain model when creating a real project.
+可以基于本仓库创建新服务。内置示例资源仅用于展示 API 设计、分层、代码生成和测试方式；创建实际项目时，请替换为自己的领域模型。
 
-## Create a New Project
+## 创建新项目
 
-1. Copy or generate a repository from this template.
-2. Update the Go module path:
+1. 复制本模板，或基于模板生成仓库。
+2. 更新 Go 模块路径：
 
 ```bash
 go mod edit -module github.com/your-org/your-service
 ```
 
-3. Replace existing import paths that reference this template module.
-4. Rename the command, service metadata, and sample API package to match your
-   service.
-5. Replace the sample CRUD resource with your own resource.
-6. Regenerate code and verify the project:
+3. 替换引用模板模块的现有导入路径。
+4. 根据服务名称调整命令、服务元数据和示例 API 包名。
+5. 将示例 CRUD 资源替换为自己的资源。
+6. 重新生成代码并验证项目：
 
 ```bash
 make all
 go test ./...
 ```
 
-## What Is Included
+## 内置功能
 
-- Kratos HTTP and gRPC server setup.
-- Protobuf API definitions and generated Go code.
-- OpenAPI generation.
-- Wire-based dependency injection.
-- Layered `service`, `biz`, and `data` packages.
-- A lightweight in-memory repository for the sample resource.
-- Unit tests for the service layer.
-- Server-streaming and bidirectional-streaming examples.
+- Kratos HTTP 和 gRPC 服务配置。
+- Protobuf API 定义及生成的 Go 代码。
+- OpenAPI 文档生成。
+- 基于 Wire 的依赖注入。
+- 分层的 `service`、`biz` 和 `data` 包。
+- 示例资源使用的轻量级内存仓储。
+- 服务层单元测试。
+- 服务端流式和双向流式通信示例。
 
-## Project Layout
+## 项目结构
 
 ```text
-api/                  Protobuf APIs and generated bindings
-cmd/                  Application entrypoints
-configs/              Local configuration
-internal/server/      HTTP and gRPC server construction
-internal/service/     Transport-facing service methods
-internal/biz/         Usecases, entities, errors, repository interfaces
-internal/data/        Repository implementations
-third_party/          Protobuf dependencies
-openapi.yaml          Generated OpenAPI document
+api/                  Protobuf API 及生成的绑定代码
+cmd/                  应用入口
+configs/              本地配置
+internal/server/      HTTP 和 gRPC 服务器构建
+internal/service/     面向传输层的服务方法
+internal/biz/         用例、实体、错误及仓储接口
+internal/data/        仓储实现
+buf.yaml              Buf 模块及第三方 Protobuf 依赖声明
+buf.lock              第三方 Protobuf 依赖版本锁定
+openapi.yaml          生成的 OpenAPI 文档
 ```
 
-## API Template Practices
+## API 模板实践
 
-The sample CRUD API demonstrates common conventions for Kratos projects:
+示例 CRUD API 展示了 Kratos 项目中的常见约定：
 
-- Resource-oriented methods: create, get, list, update, delete.
-- HTTP annotations with `google.api.http`.
-- Required fields with `google.api.field_behavior`.
-- List requests with `page_size`, `page_token`, `filter`, and `order_by`.
-- Pagination with `go.einride.tech/aip/pagination`.
-- Partial updates with `google.protobuf.FieldMask` and `fieldmask.Update`.
-- Streaming RPC definitions for one-way and bidirectional streams.
+- 面向资源的方法：创建、获取、列表查询、更新和删除。
+- 使用 `google.api.http` 声明 HTTP 注解。
+- 使用 `google.api.field_behavior` 标记必填字段。
+- 列表请求包含 `page_size`、`page_token`、`filter` 和 `order_by`。
+- 使用 `go.einride.tech/aip/pagination` 实现分页。
+- 使用 `google.protobuf.FieldMask` 和 `fieldmask.Update` 实现局部更新。
+- 定义服务端单向流式和双向流式 RPC。
 
-The in-memory data layer intentionally stays simple. It demonstrates flow across
-layers, but does not implement a full query engine. Real repositories can apply
-parsed filters and ordering in SQL, Ent, or another storage layer.
+内存数据层有意保持简单，用于展示各层之间的数据流转，并未实现完整的查询引擎。实际仓储可以在 SQL、Ent 或其他存储层中应用解析后的过滤和排序条件。
 
-## Development Commands
+## 开发命令
 
-Install generators:
+### VS Code 的 Protobuf 支持
+
+从仓库根目录打开 `MuXuStudio.code-workspace`，或直接打开 `MuXuStudio/` 文件夹，并启用推荐的 **Buf** 插件（`bufbuild.vscode-buf`）。工作区已配置 `.proto` 语言关联和默认格式化器。若同时安装了其他 Protobuf 语言插件，建议在此工作区禁用它们，避免重复诊断。
+
+`buf.yaml` 已声明 `buf.build/googleapis/googleapis` 依赖，`buf.lock` 锁定其版本。Buf 语言服务器使用这些配置解析 `google/api/annotations.proto`、`google/api/field_behavior.proto` 等导入，不需要手动下载到 `third_party/` 或配置 `protoc -I`。`google/protobuf/*.proto` 属于 Buf 内置的标准类型。
+
+在 `MuXuStudio/` 目录验证导入：
+
+```bash
+buf build
+```
+
+新增或更新第三方依赖时，修改 `buf.yaml` 的 `deps`，然后执行并提交更新后的 `buf.lock`：
+
+```bash
+buf dep update
+buf build
+```
+
+若编辑器仍显示旧的导入错误，执行命令面板中的 `Buf: Start Buf Language Server` 重启语言服务器。插件默认从 PATH 查找 Buf；需要指定其他安装位置时，可在个人 VS Code 设置中配置 `buf.commandLine.path`。
+
+安装代码生成工具：
 
 ```bash
 make init
 ```
 
-Regenerate API bindings and OpenAPI:
+重新生成 API 绑定代码和 OpenAPI 文档：
 
 ```bash
 make api
 ```
 
-Regenerate config protobufs:
+重新生成配置的 Protobuf 代码：
 
 ```bash
 make config
 ```
 
-Run all generation steps, Wire, and module cleanup:
+执行全部代码生成步骤、Wire 依赖注入生成和模块整理：
 
 ```bash
 make all
 ```
 
-Build:
+构建：
 
 ```bash
 make build
 ```
 
-Test:
+测试：
 
 ```bash
 go test ./...
 ```
 
-## Run Locally
+## 本地运行
 
 ```bash
 go run ./cmd/server -conf ./configs
 ```
 
-Default local ports are configured in `configs/config.yaml`:
+默认本地监听地址在 `configs/config.yaml` 中配置：
 
-- HTTP: `0.0.0.0:8000`
-- gRPC: `0.0.0.0:9000`
+- HTTP：`0.0.0.0:8000`
+- gRPC：`0.0.0.0:9000`
 
-## Docker
+## Docker 部署
 
 ```bash
 docker build -t <your-image-name> .
@@ -127,25 +142,16 @@ docker run --rm -p 8000:8000 -p 9000:9000 \
   <your-image-name>
 ```
 
-## HTTP Token Authentication
+## HTTP 令牌认证
 
-HTTP routes use the shared AES-256-GCM Token Manager. Configure
-`server.token.key` as a standard Base64-encoded 32-byte random key and
-`server.token.ttl` as a duration (default configuration: `7200s`). The configuration
-reads the key from `TOKEN_KEY`; missing or invalid settings stop startup.
+HTTP 路由使用共享的 AES-256-GCM 令牌管理器。将 `server.token.key` 配置为使用标准 Base64 编码的 32 字节随机密钥，并将 `server.token.ttl` 配置为有效时长（默认配置为 `7200s`）。配置从 `TOKEN_KEY` 读取密钥；配置缺失或无效时，服务将停止启动。
 
-Generate and export a key before starting the service:
+启动服务前生成并导出密钥：
 
 ```bash
 export TOKEN_KEY="$(openssl rand -base64 32)"
 ```
 
-Keep the same key across instances and restarts to preserve token validity.
-Store it in a secret manager or deployment environment, never in source control.
+多个实例之间及服务重启前后应使用相同密钥，以保持令牌有效。请将密钥存放在密钥管理服务或部署环境中，切勿提交到源码仓库。
 
-Send `Authorization: Bearer <token>` for protected endpoints. The exact public
-method/path pairs are listed in `internal/server/public.go`; currently registration
-and the reserved login path are public. The login RPC is not implemented yet.
-`GET /api/v1/ping` currently requires authentication. Missing, malformed, expired,
-or tampered tokens return HTTP 401. Handlers read the verified integer user ID
-with `identity.UserID(ctx)`.
+访问受保护的接口时，发送 `Authorization: Bearer <token>`。允许公开访问的方法与路径组合在 `internal/server/public.go` 中列出；目前注册接口和预留的登录路径允许公开访问，登录 RPC 尚未实现。`GET /api/v1/ping` 当前需要认证。令牌缺失、格式错误、过期或被篡改时，返回 HTTP 401。处理函数通过 `identity.UserID(ctx)` 获取已验证的整数用户 ID。

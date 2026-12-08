@@ -1,0 +1,8 @@
+{
+  "files.associations": {
+    "*.proto": "proto"
+  },
+  "[proto]": {
+    "editor.defaultFormatter": "bufbuild.vscode-buf"
+  }
+}
